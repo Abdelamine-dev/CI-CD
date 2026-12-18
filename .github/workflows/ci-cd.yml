@@ -32,7 +32,7 @@ jobs:
         run: python -m pytest -q
 
       - name: Construire l'image Docker
-        run: docker build -t inventaire:ci .
+        run: docker build --build-arg APP_VERSION="${{ github.sha }}" -t inventaire:ci .
 
       - name: Verifier le conteneur
         run: |
@@ -67,6 +67,8 @@ jobs:
 
   publier:
     needs: tests
+    outputs:
+      digest: ${{ steps.publication.outputs.digest }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -82,6 +84,7 @@ jobs:
           path: ${{ runner.temp }}
 
       - name: Publier sur GHCR
+        id: publication
         shell: bash
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -94,4 +97,52 @@ jobs:
           docker push "$image" | tee "$RUNNER_TEMP/ghcr-push.log"
           digest=$(awk '$2 == "digest:" {print $3}' "$RUNNER_TEMP/ghcr-push.log")
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
           printf 'Image publiée : `%s@%s`\n' "${image%:*}" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+  deployer:
+    needs: publier
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, preprod]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    concurrency:
+      group: deploiement-preprod
+      cancel-in-progress: false
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Deployer et verifier la version
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          IMAGE_DIGEST: ${{ needs.publier.outputs.digest }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
+
+          dossier=$(mktemp -d)
+          trap 'rm -rf "$dossier"' EXIT
+          chmod 700 "$dossier"
+          printf '%s\n' "$SSH_KEY" > "$dossier/cle"
+          printf '%s\n' "$KNOWN_HOSTS" > "$dossier/known_hosts"
+          chmod 600 "$dossier/cle" "$dossier/known_hosts"
+
+          image="ghcr.io/abdelamine-dev/ci-cd@$IMAGE_DIGEST"
+
+          ssh -i "$dossier/cle" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$dossier/known_hosts" \
+            -o ConnectTimeout=10 \
+            server@127.0.0.1 \
+            "bash -s -- '$image' '$COMMIT'" < deploy.sh
