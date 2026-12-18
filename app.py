@@ -7,6 +7,7 @@ MATERIELS = [
     {"id": 1, "nom": "PC-ADMIN", "type": "ordinateur"},
     {"id": 2, "nom": "SRV-UBUNTU", "type": "serveur"},
     {"id": 3, "nom": "FW-PFSENSE", "type": "pare-feu"},
+    {"id": 4, "nom": "PC-SUPPORT", "type": "ordinateur"},
 ]
 
 @app.get("/")
