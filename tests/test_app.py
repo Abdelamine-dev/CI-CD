@@ -12,7 +12,8 @@ def test_inventaire():
     assert response.status_code == 200
     data = response.get_json()
     assert isinstance(data, list)
-    assert len(data) == 3
+    assert len(data) == 4
+    assert data[3] == {'id': 4, 'nom': 'PC-SUPPORT', 'type': 'ordinateur'}
     assert data[0] == {'id': 1, 'nom': 'PC-ADMIN', 'type': 'ordinateur'}
     assert all({'id', 'nom', 'type'} <= item.keys() for item in data)
 
