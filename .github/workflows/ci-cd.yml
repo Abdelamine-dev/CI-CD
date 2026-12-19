@@ -32,7 +32,7 @@ jobs:
         run: python -m pytest -q
 
       - name: Construire l'image Docker
-        run: docker build --build-arg APP_VERSION="${{ github.sha }}" -t inventaire:ci .
+        run: docker build --build-arg APP_VERSION="simulation-rollback" -t inventaire:ci .
 
       - name: Verifier le conteneur
         run: |
