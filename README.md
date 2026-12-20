@@ -8,7 +8,7 @@ Fondamentaux du système d’information
 | ABDILLAH Ben Abdelamine |
 | Tsimi Wokam Yvan |
 | DJACHE AB LANDRY |
-| Steve Landry |
+| Styve Landry |
 
 [Code source](https://github.com/Abdelamine-dev/CI-CD) · [Exécutions GitHub Actions](https://github.com/Abdelamine-dev/CI-CD/actions) · [Preuves du TP](#preuves-du-tp)
 
