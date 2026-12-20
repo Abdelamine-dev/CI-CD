@@ -127,19 +127,19 @@ Nous avons remplacé temporairement le SHA fourni à la construction par `simula
 <details>
 <summary>Tests et livraison de la V2 — figures 2 et 21 du rapport</summary>
 
-![Les quatre tests passent sur GitHub Actions](docs/preuves/f2.png)
+![Les quatre tests passent sur GitHub Actions](f2.png)
 
-![La VM renvoie quatre matériels dont PC-SUPPORT](docs/preuves/f21.png)
+![La VM renvoie quatre matériels dont PC-SUPPORT](f21.png)
 
 </details>
 
 ### Restauration et contrôle final
 
-![Le journal confirme la restauration et le code de sortie 1 du job](docs/preuves/f25.png)
+![Le journal confirme la restauration et le code de sortie 1 du job](f25.png)
 
 Après correction, la VM répond en HTTP 200, annonce le commit [ff007de](https://github.com/Abdelamine-dev/CI-CD/commit/ff007de) et conserve les quatre matériels.
 
-![Réponses finales des routes de santé, de version et d’inventaire](docs/preuves/f29.png)
+![Réponses finales des routes de santé, de version et d’inventaire](f29.png)
 
 ## Bilan et limites
 
